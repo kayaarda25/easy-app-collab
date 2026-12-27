@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/points")({
   head: () => ({ meta: [{ title: "flatch.points — flatch." }] }),
   component: PointsPage,
   errorComponent: ({ error }) => (
-    <div className="p-6 text-sm text-destructive">Failed to load: {error.message}</div>
+    <div className="p-6 text-sm text-destructive">Failed to load: {error instanceof Error ? error.message : "Unknown error"}</div>
   ),
   notFoundComponent: () => <div className="p-6 text-sm">Not found.</div>,
 });

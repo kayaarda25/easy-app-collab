@@ -1,10 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import heroImg from "@/assets/web-hero.jpg";
 import arriveImg from "@/assets/web-arrive.jpg";
 import cityImg from "@/assets/web-city.jpg";
 import keysImg from "@/assets/web-keys.jpg";
 import { Logo } from "@/components/Logo";
+import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -143,6 +144,7 @@ function StoreBadge({ store }: { store: "apple" | "google" }) {
 }
 
 function LandingPage() {
+  const { t } = useT();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
 
@@ -158,6 +160,7 @@ function LandingPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Logo size={28} withWordmark wordmarkClassName="text-[#f3ede4] text-base" />
           <nav className="hidden items-center gap-8 text-sm text-[#a89e93] md:flex">
+            <Link to="/firmen" className="transition-colors hover:text-[#f3ede4]">{t("Für Firmen")}</Link>
             <a href="#idee" className="transition-colors hover:text-[#f3ede4]">Idee</a>
             <a href="#ablauf" className="transition-colors hover:text-[#f3ede4]">Ablauf</a>
             <a href="#points" className="transition-colors hover:text-[#f3ede4]">Points</a>
@@ -432,7 +435,8 @@ function LandingPage() {
       <footer className="border-t border-white/5 px-6 py-12">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
           <Logo size={24} withWordmark wordmarkClassName="text-[#c5bbaf] text-sm" />
-          <div className="flex items-center gap-6 text-sm text-[#7d7368]">
+          <div className="flex flex-wrap justify-center items-center gap-6 text-sm text-[#7d7368]">
+            <Link to="/firmen" className="transition-colors hover:text-[#f3ede4]">{t("Für Firmen")}</Link>
             <a href="mailto:info@flatch.ch" className="transition-colors hover:text-[#f3ede4]">
               info@flatch.ch
             </a>
