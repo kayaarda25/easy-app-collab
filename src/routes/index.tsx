@@ -143,6 +143,11 @@ function Welcome() {
               {t("Anmelden")}
             </Link>
           </p>
+          <p className="mt-2 text-center text-sm text-white/70">
+            <Link to="/firmen" className="font-semibold text-white">
+              Für Firmen
+            </Link>
+          </p>
         </div>
       </div>
     </div>

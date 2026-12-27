@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { getAdminStats, getMyAdminRoles } from "@/lib/flatch.functions";
 import { PageShell } from "@/components/BottomNav";
-import { ArrowLeft, Building2, Users, Heart, Calendar, ShieldCheck, CreditCard, BarChart3, Shield, Star, Headset, ScrollText, Megaphone, ShieldAlert, Coins } from "lucide-react";
+import { ArrowLeft, Building2, Users, Heart, Calendar, ShieldCheck, CreditCard, BarChart3, Shield, Star, Headset, ScrollText, Megaphone, ShieldAlert, Coins, Briefcase } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [{ title: "Admin — flatch." }] }),
@@ -47,6 +47,7 @@ function AdminHub() {
   const s = stats.data;
   const tiles = [
     { label: "Users", value: s?.users, sub: s ? `+${s.newUsers7d} last 7d` : "", icon: Users, to: "/admin/users" as const },
+    { label: "Firmen", value: "—", sub: "Freigabe für Services", icon: Briefcase, to: "/admin/companies" as const },
     { label: "Properties", value: s?.properties, sub: s ? `${s.propertiesPending} pending · ${s.propertiesFlagged} flagged` : "", icon: Building2, to: "/admin/properties" as const },
     { label: "Matches", value: s?.matches, sub: "", icon: Heart, to: "/admin/matches" as const },
     { label: "Bookings", value: s?.proposals, sub: s ? `${s.swapsConfirmed} confirmed` : "", icon: Calendar, to: "/admin/bookings" as const },

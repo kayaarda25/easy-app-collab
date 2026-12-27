@@ -14,6 +14,147 @@ export type Database = {
   }
   public: {
     Tables: {
+      companies: {
+        Row: {
+          city: string | null
+          contact_name: string
+          country: string | null
+          created_at: string
+          description: string | null
+          email: string
+          id: string
+          legal_name: string
+          owner_id: string
+          phone: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["company_status"]
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          city?: string | null
+          contact_name: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          email: string
+          id?: string
+          legal_name: string
+          owner_id: string
+          phone?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["company_status"]
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          city?: string | null
+          contact_name?: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          email?: string
+          id?: string
+          legal_name?: string
+          owner_id?: string
+          phone?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["company_status"]
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      service_bookings: {
+        Row: {
+          company_id: string
+          created_at: string
+          ends_on: string
+          guest_id: string
+          guest_note: string | null
+          id: string
+          offer_id: string
+          starts_on: string
+          status: Database["public"]["Enums"]["service_booking_status"]
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          ends_on: string
+          guest_id: string
+          guest_note?: string | null
+          id?: string
+          offer_id: string
+          starts_on: string
+          status?: Database["public"]["Enums"]["service_booking_status"]
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          ends_on?: string
+          guest_id?: string
+          guest_note?: string | null
+          id?: string
+          offer_id?: string
+          starts_on?: string
+          status?: Database["public"]["Enums"]["service_booking_status"]
+        }
+        Relationships: []
+      }
+      service_offers: {
+        Row: {
+          category: Database["public"]["Enums"]["service_category"]
+          city: string | null
+          company_id: string | null
+          country: string | null
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          price_label: string | null
+          provider_kind: Database["public"]["Enums"]["service_provider_kind"]
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: Database["public"]["Enums"]["service_category"]
+          city?: string | null
+          company_id?: string | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          price_label?: string | null
+          provider_kind: Database["public"]["Enums"]["service_provider_kind"]
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["service_category"]
+          city?: string | null
+          company_id?: string | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          price_label?: string | null
+          provider_kind?: Database["public"]["Enums"]["service_provider_kind"]
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_audit_log: {
         Row: {
           action: string
@@ -1126,6 +1267,22 @@ export type Database = {
       }
     }
     Enums: {
+      company_status: "pending" | "approved" | "rejected"
+      service_booking_status: "requested" | "confirmed" | "declined" | "cancelled"
+      service_category:
+        | "car_rental"
+        | "transfer"
+        | "massage"
+        | "wellness"
+        | "training"
+        | "chef"
+        | "cleaning"
+        | "childcare"
+        | "tours"
+        | "photography"
+        | "concierge"
+        | "other"
+      service_provider_kind: "company" | "private"
       app_role:
         | "user"
         | "admin"
@@ -1307,6 +1464,23 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      company_status: ["pending", "approved", "rejected"],
+      service_booking_status: ["requested", "confirmed", "declined", "cancelled"],
+      service_category: [
+        "car_rental",
+        "transfer",
+        "massage",
+        "wellness",
+        "training",
+        "chef",
+        "cleaning",
+        "childcare",
+        "tours",
+        "photography",
+        "concierge",
+        "other",
+      ],
+      service_provider_kind: ["company", "private"],
       app_role: [
         "user",
         "admin",
