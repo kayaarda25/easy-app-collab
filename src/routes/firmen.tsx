@@ -5,7 +5,8 @@ import { Building2, CheckCircle2, Clock3, ArrowLeft, Loader2 } from "lucide-reac
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
 import { companySignupInput, canManageCompany, companyServiceCategories, type Company } from "@/lib/company";
-import { loadCompany, saveCompany, loadCompanyOffers, loadCompanyBookings, loadPendingCompanies, reviewCompany, addCompanyOffer } from "@/lib/company-data";
+import { loadCompany, saveCompany, loadCompanyOffers, loadCompanyBookings, addCompanyOffer } from "@/lib/company-data";
+import { CompanyReview, CompanyServicesSummary, ErrorNotice, Pagination, buttonClass } from "@/components/CompanyReview";
 
 export const Route = createFileRoute("/firmen")({
   head: () => ({ meta: [
@@ -20,7 +21,6 @@ export const Route = createFileRoute("/firmen")({
 });
 
 const fieldClass = "w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring";
-const buttonClass = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50";
 
 function CompanyPage() {
   const { t } = useT();
@@ -88,11 +88,6 @@ function CompanyPage() {
   </div>;
 }
 
-function ErrorNotice({ error }: { error: unknown }) {
-  const { t } = useT();
-  return error ? <p role="alert" className="text-sm text-destructive">{t("Das hat nicht geklappt. Bitte prüfe deine Angaben und versuche es erneut.")}</p> : null;
-}
-
 function CompanyAccount({ userId, email }: { userId: string; email: string }) {
   const { t } = useT(); const qc = useQueryClient();
   const company = useQuery({ queryKey: ["company", userId], queryFn: ()=>loadCompany(userId) });
@@ -106,7 +101,7 @@ function CompanyAccount({ userId, email }: { userId: string; email: string }) {
       <CompanyServicesSummary company={company.data}/>
       {canManageCompany(company.data.status) ? <CompanyWorkspace company={company.data}/> : <div className="mt-6 rounded-2xl bg-secondary p-5"><Clock3 className="mb-3 text-primary"/><h3 className="font-semibold">{t(company.data.status === "pending" ? "Deine Firma wird geprüft" : "Deine Firma wurde nicht freigegeben")}</h3><p className="mt-2 text-sm text-muted-foreground">{t("Services, Buchungen und Kalender sind erst nach Freigabe durch einen flatch-Mitarbeiter verfügbar.")}</p>{company.data.review_note && <p className="mt-3 text-sm">{company.data.review_note}</p>}</div>}
     </>}
-    {staff.data && <CompanyReview/>}
+    {staff.data && <section className="mt-10 border-t border-border pt-6"><h2 className="text-xl font-semibold">{t("Firmenfreigabe · flatch-Team")}</h2><CompanyReview/></section>}
   </>;
 }
 
@@ -129,11 +124,6 @@ function CompanyApplication({userId,email}:{userId:string;email:string}) {
     </form></>;
 }
 const categories:Record<string,string>=companyServiceCategories;
-function CompanyServicesSummary({company}:{company:Company}) {
-  const {t}=useT();
-  if(!company.service_categories?.length)return null;
-  return <section className="mt-4 space-y-2 text-sm"><h3 className="font-medium">{t("Angebotene Dienstleistungen")}</h3><div className="flex flex-wrap gap-2">{company.service_categories.map(category=><span key={category} className="rounded-full bg-secondary px-3 py-1">{t(categories[category]??category)}</span>)}</div>{company.description&&<p className="whitespace-pre-wrap text-muted-foreground">{company.description}</p>}</section>;
-}
 function CompanyWorkspace({company}:{company:Company}) {
   const {t}=useT();const qc=useQueryClient();const [tab,setTab]=useState("services");const [page,setPage]=useState(0);
   const offers=useQuery({queryKey:["company-offers",company.id,page],queryFn:()=>loadCompanyOffers(company.id,page),enabled:tab==="services"});
@@ -151,13 +141,4 @@ function CompanyWorkspace({company}:{company:Company}) {
     <div className="mt-6 space-y-3">{rows.isPending?<p role="status">{t("Daten werden geladen…")}</p>:rows.isError?<ErrorNotice error={rows.error}/>:rows.data?.length===0?<p className="text-sm text-muted-foreground">{t(tab==="services"?"Noch keine Services vorhanden.":"Noch keine Buchungen vorhanden.")}</p>:tab==="services"?offers.data?.map(o=><article className="rounded-xl border border-border p-4" key={o.id}><h3 className="font-medium">{o.title}</h3><p className="mt-1 text-sm text-muted-foreground">{t(categories[o.category]??o.category)}{o.price_label?` · ${o.price_label}`:""}</p></article>):bookings.data?.map(b=><article className="rounded-xl border border-border p-4" key={b.id}><p className="font-medium">{new Date(b.starts_on+"T12:00:00").toLocaleDateString("de-CH")} — {new Date(b.ends_on+"T12:00:00").toLocaleDateString("de-CH")}</p><p className="mt-1 text-sm text-muted-foreground">{t(({requested:"Angefragt",confirmed:"Bestätigt",declined:"Abgelehnt",cancelled:"Storniert"} as Record<string,string>)[b.status]??b.status)}</p>{tab==="bookings"&&b.guest_note&&<p className="mt-2 text-sm">{b.guest_note}</p>}</article>)}</div>
     <Pagination page={page} setPage={setPage} hasMore={(rows.data?.length??0)===20}/>
   </>;
-}
-function CompanyReview() {
-  const {t}=useT();const qc=useQueryClient();const [page,setPage]=useState(0);
-  const pending=useQuery({queryKey:["company-review",page],queryFn:()=>loadPendingCompanies(page)});
-  const review=useMutation({mutationFn:(d:{id:string;status:"approved"|"rejected"})=>reviewCompany(d.id,d.status),onSuccess:async()=>{await qc.invalidateQueries({queryKey:["company-review"]});await qc.invalidateQueries({queryKey:["company"]});}});
-  return <section className="mt-10 border-t border-border pt-6"><h2 className="text-xl font-semibold">{t("Firmenfreigabe · flatch-Team")}</h2><ErrorNotice error={review.error??pending.error}/>{pending.isPending?<p role="status">{t("Anträge werden geladen…")}</p>:pending.data?.length===0?<p className="mt-4 text-sm text-muted-foreground">{t("Keine offenen Firmenanträge.")}</p>:pending.data?.map(c=><article key={c.id} className="mt-4 rounded-xl border border-border p-4"><h3 className="font-semibold">{c.legal_name}</h3><p className="mt-2 text-sm">{c.contact_name} · {c.email}</p><p className="mt-1 text-sm text-muted-foreground">{c.city} {c.country}</p><dl className="mt-3 space-y-2 text-sm">{[["Firmeneigentümer",c.owner_name],["Firmenregistrierungsland",c.registration_country],["Registrierungsnummer",c.registration_number],["Firmenadresse",[c.registered_address,c.postal_code,c.city].filter(Boolean).join(", ")],["Telefon",c.phone]].map(([label,value])=><div key={label}><dt className="text-muted-foreground">{t(label ?? "")}</dt><dd>{value || "—"}</dd></div>)}</dl><CompanyServicesSummary company={c}/>{!c.service_categories?.length&&c.description&&<p className="mt-3 text-sm">{c.description}</p>}<div className="mt-4 flex flex-wrap gap-3"><button className={buttonClass} disabled={review.isPending} onClick={()=>review.mutate({id:c.id,status:"approved"})}>{t("Freigeben")}</button><button className="rounded-full border border-border px-4 py-2 text-sm" disabled={review.isPending} onClick={()=>review.mutate({id:c.id,status:"rejected"})}>{t("Ablehnen")}</button></div></article>)}<Pagination page={page} setPage={setPage} hasMore={(pending.data?.length??0)===20}/></section>;
-}
-function Pagination({page,setPage,hasMore}:{page:number;setPage:(p:number)=>void;hasMore:boolean}) {
-  const {t}=useT();return <div className="mt-5 flex items-center justify-between text-sm"><button disabled={page===0} onClick={()=>setPage(page-1)} className="disabled:opacity-40">{t("Zurück")}</button><span>{t("Seite")} {page+1}</span><button disabled={!hasMore} onClick={()=>setPage(page+1)} className="disabled:opacity-40">{t("Weiter")}</button></div>;
 }

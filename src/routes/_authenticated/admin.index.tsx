@@ -2,8 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { getAdminStats, getMyAdminRoles } from "@/lib/flatch.functions";
+import { countPendingCompanies } from "@/lib/company-data";
+import { useT } from "@/lib/i18n";
 import { PageShell } from "@/components/BottomNav";
-import { ArrowLeft, Building2, Users, Heart, Calendar, ShieldCheck, CreditCard, BarChart3, Shield, Star, Headset, ScrollText, Megaphone, ShieldAlert, Coins } from "lucide-react";
+import { ArrowLeft, Building2, BriefcaseBusiness, Users, Heart, Calendar, ShieldCheck, CreditCard, BarChart3, Shield, Star, Headset, ScrollText, Megaphone, ShieldAlert, Coins } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [{ title: "Admin — flatch." }] }),
@@ -12,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 
 function AdminHub() {
   const navigate = useNavigate();
+  const { t: translate } = useT();
   const fetchRoles = useServerFn(getMyAdminRoles);
   const fetchStats = useServerFn(getAdminStats);
 
@@ -19,6 +22,12 @@ function AdminHub() {
   const stats = useQuery({
     queryKey: ["admin-stats"],
     queryFn: () => fetchStats(),
+    enabled: roles.data?.isAdmin === true,
+  });
+
+  const pendingCompanies = useQuery({
+    queryKey: ["company-review", "count"],
+    queryFn: countPendingCompanies,
     enabled: roles.data?.isAdmin === true,
   });
 
@@ -48,6 +57,7 @@ function AdminHub() {
   const tiles = [
     { label: "Users", value: s?.users, sub: s ? `+${s.newUsers7d} last 7d` : "", icon: Users, to: "/admin/users" as const },
     { label: "Properties", value: s?.properties, sub: s ? `${s.propertiesPending} pending · ${s.propertiesFlagged} flagged` : "", icon: Building2, to: "/admin/properties" as const },
+    { label: translate("Firmenanträge"), value: pendingCompanies.data, sub: translate("Warten auf Freigabe"), icon: BriefcaseBusiness, to: "/admin/companies" as const },
     { label: "Matches", value: s?.matches, sub: "", icon: Heart, to: "/admin/matches" as const },
     { label: "Bookings", value: s?.proposals, sub: s ? `${s.swapsConfirmed} confirmed` : "", icon: Calendar, to: "/admin/bookings" as const },
     { label: "Truvi", value: "—", sub: "Verification & trust", icon: ShieldCheck, to: "/admin/truvi" as const },

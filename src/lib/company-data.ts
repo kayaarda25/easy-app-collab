@@ -28,6 +28,11 @@ export async function loadPendingCompanies(page: number) {
   if (error) throw error;
   return data as Company[];
 }
+export async function countPendingCompanies() {
+  const { count, error } = await client.from("companies").select("id", { count: "exact", head: true }).eq("status", "pending");
+  if (error) throw error;
+  return count ?? 0;
+}
 export async function reviewCompany(id: string, status: "approved" | "rejected") {
   // RLS and the existing companies_protect_status trigger verify staff permission.
   const { data, error } = await client.from("companies").update({ status }).eq("id", id).select("id").single();

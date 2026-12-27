@@ -1,5 +1,6 @@
 # Aktuelle Aufgaben
 
+- [x] Offene Firmenanträge im Admin-Bereich anzeigen, freigeben und ablehnen.
 - [x] Service-Kategorien und Pflichtbeschreibung im Firmenantrag speichern und für das Team anzeigen; testen.
 
 - [x] Firmen-Seite /firmen mit gemeinsamem Kontozugang ergänzen; bestehendes persönliches Profil beibehalten.
