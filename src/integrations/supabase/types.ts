@@ -24,6 +24,7 @@ export type Database = {
           target_id: string | null
           target_type: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -55,6 +56,7 @@ export type Database = {
           recipients_count: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           audience?: string
@@ -87,6 +89,7 @@ export type Database = {
           start_date: string
           status: Database["public"]["Enums"]["availability_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date: string
@@ -129,6 +132,7 @@ export type Database = {
           proposal_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           added_by: string
           birthdate: string
@@ -179,6 +183,7 @@ export type Database = {
           target_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: string | null
@@ -224,6 +229,7 @@ export type Database = {
           status: Database["public"]["Enums"]["flatch_points_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delta: number
@@ -273,6 +279,7 @@ export type Database = {
           proposal_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string
           nights_at_claim: number
@@ -301,6 +308,7 @@ export type Database = {
           match_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           last_read_at?: string
           match_id: string
@@ -330,6 +338,7 @@ export type Database = {
           user_a: string
           user_b: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -373,6 +382,7 @@ export type Database = {
           meta: Json | null
           sender_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -414,6 +424,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -458,6 +469,7 @@ export type Database = {
           trusted_host: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -525,6 +537,7 @@ export type Database = {
           verified_at: string | null
           zip_code: string | null
         }
+        ComputedFields: never
         Insert: {
           amenities?: string[] | null
           bathrooms?: number
@@ -595,6 +608,7 @@ export type Database = {
           property_id: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -628,6 +642,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -661,6 +676,7 @@ export type Database = {
           recommendation_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -698,6 +714,7 @@ export type Database = {
           user_id: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category: Database["public"]["Enums"]["recommendation_category"]
           city?: string | null
@@ -735,6 +752,7 @@ export type Database = {
           review_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -769,6 +787,7 @@ export type Database = {
           reviewer_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -826,6 +845,7 @@ export type Database = {
           user_id: string
           will_renew: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entitlement?: string | null
@@ -871,6 +891,7 @@ export type Database = {
           sender_role: string
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -908,6 +929,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           created_at?: string
@@ -949,6 +971,7 @@ export type Database = {
           status: Database["public"]["Enums"]["proposal_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date: string
@@ -1010,6 +1033,7 @@ export type Database = {
           property_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           direction: Database["public"]["Enums"]["swipe_direction"]
@@ -1041,6 +1065,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1096,13 +1121,22 @@ export type Database = {
         }
         Returns: string
       }
-      flatch_points_expire_due: { Args: never; Returns: number }
+      flatch_points_expire_due: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       flatch_points_hold: {
         Args: { _amount: number; _proposal_id: string; _user_id: string }
         Returns: string
       }
-      flatch_points_notify_expiring: { Args: never; Returns: undefined }
-      flatch_points_process_completed_stays: { Args: never; Returns: number }
+      flatch_points_notify_expiring: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      flatch_points_process_completed_stays: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       flatch_points_release_hold: {
         Args: { _proposal_id: string }
         Returns: undefined
