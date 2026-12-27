@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Building2, CheckCircle2, Clock3, ArrowLeft, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
-import { companySignupInput, canManageCompany, type Company } from "@/lib/company";
+import { companySignupInput, canManageCompany, companyServiceCategories, type Company } from "@/lib/company";
 import { loadCompany, saveCompany, loadCompanyOffers, loadCompanyBookings, loadPendingCompanies, reviewCompany, addCompanyOffer } from "@/lib/company-data";
 
 export const Route = createFileRoute("/firmen")({
@@ -103,6 +103,7 @@ function CompanyAccount({ userId, email }: { userId: string; email: string }) {
     <p className="mb-5 break-all text-sm text-muted-foreground">{email}</p>
     {company.isPending ? <p role="status">{t("Firmendaten werden geladen…")}</p> : company.isError ? <><ErrorNotice error={company.error}/><button className={buttonClass} onClick={()=>qc.invalidateQueries({queryKey:["company",userId]})}>{t("Erneut versuchen")}</button></> : !company.data ? <CompanyApplication userId={userId} email={email}/> : <>
       <h2 className="text-2xl font-semibold">{company.data.legal_name}</h2>
+      <CompanyServicesSummary company={company.data}/>
       {canManageCompany(company.data.status) ? <CompanyWorkspace company={company.data}/> : <div className="mt-6 rounded-2xl bg-secondary p-5"><Clock3 className="mb-3 text-primary"/><h3 className="font-semibold">{t(company.data.status === "pending" ? "Deine Firma wird geprüft" : "Deine Firma wurde nicht freigegeben")}</h3><p className="mt-2 text-sm text-muted-foreground">{t("Services, Buchungen und Kalender sind erst nach Freigabe durch einen flatch-Mitarbeiter verfügbar.")}</p>{company.data.review_note && <p className="mt-3 text-sm">{company.data.review_note}</p>}</div>}
     </>}
     {staff.data && <CompanyReview/>}
@@ -111,8 +112,9 @@ function CompanyAccount({ userId, email }: { userId: string; email: string }) {
 
 function CompanyApplication({userId,email}:{userId:string;email:string}) {
   const {t}=useT();const qc=useQueryClient();
-  const save=useMutation({mutationFn:(details:unknown)=>saveCompany(userId,email,details),onSuccess:()=>qc.invalidateQueries({queryKey:["company",userId]})});
-  function submit(e:FormEvent<HTMLFormElement>) {e.preventDefault();save.mutate(Object.fromEntries(new FormData(e.currentTarget)));}
+  const [selectedCategories,setSelectedCategories]=useState<string[]>([]);
+  const save=useMutation({mutationFn:(details:unknown)=>saveCompany(userId,email,details),onSuccess:async()=>{await qc.invalidateQueries({queryKey:["company",userId]});await qc.invalidateQueries({queryKey:["company-review"]});}});
+  function submit(e:FormEvent<HTMLFormElement>) {e.preventDefault();const data=new FormData(e.currentTarget);save.mutate({...Object.fromEntries(data),service_categories:data.getAll("service_categories")});}
   return <><h2 className="text-2xl font-semibold">{t("Firmendaten einreichen")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("Unser Team prüft deine Firma vor der Freigabe. Die folgenden Angaben helfen uns auch bei Kundenmeldungen.")}</p>
     <form onSubmit={submit} className="mt-6 space-y-4">{[
       {name:"legal_name",label:"Firmenname",max:120,required:true}, {name:"contact_name",label:"Kontaktperson",max:80,required:true},
@@ -121,11 +123,17 @@ function CompanyApplication({userId,email}:{userId:string;email:string}) {
       {name:"registered_address",label:"Registrierte Firmenadresse",max:300,required:true}, {name:"postal_code",label:"Postleitzahl",max:20,required:true},
       {name:"phone",label:"Telefon",max:80,required:true}, {name:"city",label:"Stadt",max:80,required:false}, {name:"country",label:"Land",max:80,required:false},
     ].map(f=><label key={f.name} className="block space-y-2"><span className="text-sm font-medium">{t(f.label)}</span><input name={f.name} required={f.required} minLength={f.required?2:undefined} maxLength={f.max} className={fieldClass}/></label>)}
-      <label className="block space-y-2"><span className="text-sm font-medium">{t("Beschreibung")}</span><textarea name="description" maxLength={1000} rows={3} className={fieldClass}/></label>
-      <ErrorNotice error={save.error}/><button disabled={save.isPending} className={buttonClass}>{t("Zur Prüfung einreichen")}</button>
+      <fieldset className="space-y-3"><legend className="text-sm font-medium">{t("Welche Dienstleistungen bietet deine Firma an?")}</legend><p className="text-xs text-muted-foreground">{t("Wähle mindestens eine Kategorie. Mehrere Kategorien sind möglich.")}</p><div className="grid gap-3 sm:grid-cols-2">{Object.entries(companyServiceCategories).map(([key,label])=><label key={key} className="flex items-center gap-3 rounded-xl border border-border p-3 text-sm"><input type="checkbox" name="service_categories" value={key} checked={selectedCategories.includes(key)} onChange={e=>setSelectedCategories(previous=>e.target.checked?[...previous,key]:previous.filter(value=>value!==key))} className="h-4 w-4 shrink-0 accent-primary"/><span>{t(label)}</span></label>)}</div></fieldset>
+      <label className="block space-y-2"><span className="text-sm font-medium">{t("Beschreibung der angebotenen Dienstleistungen")}</span><textarea name="description" required minLength={10} maxLength={1000} rows={4} placeholder={t("Beschreibe konkret, welche Leistungen du anbietest und für welche Orte oder Kunden sie verfügbar sind.")} className={fieldClass}/><span className="block text-xs text-muted-foreground">{t("Mindestens 10 Zeichen.")}</span></label>
+      <ErrorNotice error={save.error}/><button disabled={save.isPending||selectedCategories.length===0} className={buttonClass}>{t("Zur Prüfung einreichen")}</button>
     </form></>;
 }
-const categories:Record<string,string>={car_rental:"Autovermietung",transfer:"Transfer",massage:"Massage",wellness:"Wellness",training:"Training",chef:"Privatkoch",cleaning:"Reinigung",childcare:"Kinderbetreuung",tours:"Touren",photography:"Fotografie",other:"Sonstiges"};
+const categories:Record<string,string>=companyServiceCategories;
+function CompanyServicesSummary({company}:{company:Company}) {
+  const {t}=useT();
+  if(!company.service_categories?.length)return null;
+  return <section className="mt-4 space-y-2 text-sm"><h3 className="font-medium">{t("Angebotene Dienstleistungen")}</h3><div className="flex flex-wrap gap-2">{company.service_categories.map(category=><span key={category} className="rounded-full bg-secondary px-3 py-1">{t(categories[category]??category)}</span>)}</div>{company.description&&<p className="whitespace-pre-wrap text-muted-foreground">{company.description}</p>}</section>;
+}
 function CompanyWorkspace({company}:{company:Company}) {
   const {t}=useT();const qc=useQueryClient();const [tab,setTab]=useState("services");const [page,setPage]=useState(0);
   const offers=useQuery({queryKey:["company-offers",company.id,page],queryFn:()=>loadCompanyOffers(company.id,page),enabled:tab==="services"});
@@ -148,7 +156,7 @@ function CompanyReview() {
   const {t}=useT();const qc=useQueryClient();const [page,setPage]=useState(0);
   const pending=useQuery({queryKey:["company-review",page],queryFn:()=>loadPendingCompanies(page)});
   const review=useMutation({mutationFn:(d:{id:string;status:"approved"|"rejected"})=>reviewCompany(d.id,d.status),onSuccess:async()=>{await qc.invalidateQueries({queryKey:["company-review"]});await qc.invalidateQueries({queryKey:["company"]});}});
-  return <section className="mt-10 border-t border-border pt-6"><h2 className="text-xl font-semibold">{t("Firmenfreigabe · flatch-Team")}</h2><ErrorNotice error={review.error??pending.error}/>{pending.isPending?<p role="status">{t("Anträge werden geladen…")}</p>:pending.data?.length===0?<p className="mt-4 text-sm text-muted-foreground">{t("Keine offenen Firmenanträge.")}</p>:pending.data?.map(c=><article key={c.id} className="mt-4 rounded-xl border border-border p-4"><h3 className="font-semibold">{c.legal_name}</h3><p className="mt-2 text-sm">{c.contact_name} · {c.email}</p><p className="mt-1 text-sm text-muted-foreground">{c.city} {c.country}</p><dl className="mt-3 space-y-2 text-sm">{[["Firmeneigentümer",c.owner_name],["Firmenregistrierungsland",c.registration_country],["Registrierungsnummer",c.registration_number],["Firmenadresse",[c.registered_address,c.postal_code,c.city].filter(Boolean).join(", ")],["Telefon",c.phone]].map(([label,value])=><div key={label}><dt className="text-muted-foreground">{t(label ?? "")}</dt><dd>{value || "—"}</dd></div>)}</dl>{c.description&&<p className="mt-3 text-sm">{c.description}</p>}<div className="mt-4 flex flex-wrap gap-3"><button className={buttonClass} disabled={review.isPending} onClick={()=>review.mutate({id:c.id,status:"approved"})}>{t("Freigeben")}</button><button className="rounded-full border border-border px-4 py-2 text-sm" disabled={review.isPending} onClick={()=>review.mutate({id:c.id,status:"rejected"})}>{t("Ablehnen")}</button></div></article>)}<Pagination page={page} setPage={setPage} hasMore={(pending.data?.length??0)===20}/></section>;
+  return <section className="mt-10 border-t border-border pt-6"><h2 className="text-xl font-semibold">{t("Firmenfreigabe · flatch-Team")}</h2><ErrorNotice error={review.error??pending.error}/>{pending.isPending?<p role="status">{t("Anträge werden geladen…")}</p>:pending.data?.length===0?<p className="mt-4 text-sm text-muted-foreground">{t("Keine offenen Firmenanträge.")}</p>:pending.data?.map(c=><article key={c.id} className="mt-4 rounded-xl border border-border p-4"><h3 className="font-semibold">{c.legal_name}</h3><p className="mt-2 text-sm">{c.contact_name} · {c.email}</p><p className="mt-1 text-sm text-muted-foreground">{c.city} {c.country}</p><dl className="mt-3 space-y-2 text-sm">{[["Firmeneigentümer",c.owner_name],["Firmenregistrierungsland",c.registration_country],["Registrierungsnummer",c.registration_number],["Firmenadresse",[c.registered_address,c.postal_code,c.city].filter(Boolean).join(", ")],["Telefon",c.phone]].map(([label,value])=><div key={label}><dt className="text-muted-foreground">{t(label ?? "")}</dt><dd>{value || "—"}</dd></div>)}</dl><CompanyServicesSummary company={c}/>{!c.service_categories?.length&&c.description&&<p className="mt-3 text-sm">{c.description}</p>}<div className="mt-4 flex flex-wrap gap-3"><button className={buttonClass} disabled={review.isPending} onClick={()=>review.mutate({id:c.id,status:"approved"})}>{t("Freigeben")}</button><button className="rounded-full border border-border px-4 py-2 text-sm" disabled={review.isPending} onClick={()=>review.mutate({id:c.id,status:"rejected"})}>{t("Ablehnen")}</button></div></article>)}<Pagination page={page} setPage={setPage} hasMore={(pending.data?.length??0)===20}/></section>;
 }
 function Pagination({page,setPage,hasMore}:{page:number;setPage:(p:number)=>void;hasMore:boolean}) {
   const {t}=useT();return <div className="mt-5 flex items-center justify-between text-sm"><button disabled={page===0} onClick={()=>setPage(page-1)} className="disabled:opacity-40">{t("Zurück")}</button><span>{t("Seite")} {page+1}</span><button disabled={!hasMore} onClick={()=>setPage(page+1)} className="disabled:opacity-40">{t("Weiter")}</button></div>;
